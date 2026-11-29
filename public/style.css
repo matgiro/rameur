@@ -116,18 +116,16 @@ dialog details { display: grid; gap: 8px; }
 /* Tablette en paysage : stats à gauche (fixes), boutons et programme à droite */
 @media (min-width: 900px) and (orientation: landscape) and (min-height: 381px) {
   main { max-width: 1400px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
-  /* La colonne des stats tient toujours dans l'écran (rien de coupé en bas) */
-  .live { position: sticky; top: 96px; max-height: calc(100vh - 108px); overflow-y: auto; }
+  /* Colonne des stats à la hauteur exacte de l'écran : l'allure prend la place restante,
+     les 6 stats gardent leur grille 3 × 2 et ne sont jamais coupées */
+  .live { position: sticky; top: 96px; height: calc(100vh - 108px); display: flex; flex-direction: column; gap: 10px; }
+  .live > .guide { margin-bottom: 0; flex: 0 0 auto; }
+  .hero { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px 14px; }
+  .big { font-size: clamp(48px, min(11vw, 17vh), 170px); }
+  .grid { flex: 0 0 auto; margin-top: 0; }
+  .grid > div { padding: 8px 6px; }
+  .val { font-size: clamp(26px, min(3.6vw, 6.5vh), 56px); }
   .side .actions { margin-top: 0; }
-  .hero { padding: 8px 14px 6px; }
-  .big { font-size: clamp(56px, min(10vw, 21vh), 160px); }
-  .grid { grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .grid > div { padding: 10px 4px 8px; }
-  .grid .label { font-size: 10px; letter-spacing: .03em; }
-  .val { font-size: clamp(22px, min(2.6vw, 5.5vh), 42px); }
-  .guide { padding: 10px 14px; }
-  .guide .note { font-size: 16px; }
-  .guide .left { font-size: 24px; }
 }
 
 /* Mode compact : petite fenêtre (fenêtre contextuelle, écran partagé étroit) */
