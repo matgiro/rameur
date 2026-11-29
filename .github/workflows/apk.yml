@@ -1,0 +1,47 @@
+# Construit l'appli Android Rameur et la publie dans la release « apk » du dépôt.
+# Lien de téléchargement fixe : https://github.com/<toi>/<dépôt>/releases/download/apk/Rameur.apk
+name: APK Android
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Construire l'APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Publier dans la release « apk »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Rameur.apk
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk Rameur.apk --target "${{ github.sha }}" \
+            --title "Rameur Android (build ${{ github.run_number }})" \
+            --notes "Sur la tablette : ouvre cette page, télécharge Rameur.apk et installe-le."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rameur-apk
+          path: Rameur.apk

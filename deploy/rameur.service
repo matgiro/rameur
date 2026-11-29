@@ -1,0 +1,20 @@
+[Unit]
+Description=Rameur (PWA + historique + coach Claude)
+After=network.target
+
+[Service]
+Type=simple
+# Ton utilisateur Linux sur le NUC : celui sur lequel Claude Code est installé et connecté
+User=matthieu
+WorkingDirectory=/opt/rameur
+Environment=PORT=3000
+Environment=DATA_DIR=/opt/rameur/data
+# Chemin de Claude Code (installeur officiel : ~/.local/bin/claude)
+Environment=CLAUDE_BIN=/home/matthieu/.local/bin/claude
+# Optionnel : CLAUDE_CODE_OAUTH_TOKEN=... (claude setup-token), CLAUDE_MODEL=opus
+EnvironmentFile=-/opt/rameur/.env
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

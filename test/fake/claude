@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+// Faux « claude -p » pour les tests : lit le prompt sur stdin, renvoie un résultat au format --output-format json
+let input = '';
+const delay = Number(process.env.FAKE_DELAY || 0);
+process.stdin.on('data', (d) => (input += d)).on('end', () => setTimeout(() => {
+  if (process.env.FAKE_LOG) fs.writeFileSync(process.env.FAKE_LOG, JSON.stringify({ args: process.argv.slice(2), input, cwd: process.cwd(), hasKey: 'ANTHROPIC_API_KEY' in process.env, token: process.env.CLAUDE_CODE_OAUTH_TOKEN || null, args2: process.argv.slice(2) }));
+  if (process.env.FAKE_MODE === 'auth') {
+    console.log(JSON.stringify({ type: 'result', is_error: true, result: 'Invalid API key · Please run /login' }));
+    process.exit(1);
+  }
+  const prog = { title: 'Endurance 4 semaines', summary: 'Progressif.', tips: ['Bois de l’eau'],
+    weeks: [{ week: 1, focus: 'Base', sessions: [{ title: 'Découverte', goal: 'Technique', resistance: 4, steps: [
+      { kind: 'warmup', durationS: 300, spm: 20, note: 'Tranquille' },
+      { kind: 'work', distanceM: 500, durationS: 120, spm: 24, paceS: 140, resistance: 4, note: 'Régulier' }, { kind: 'work', durationS: 30, spm: 30, resistance: 15, rpe: 9, note: 'Sprint' },
+      { kind: 'cooldown', note: 'Relâche' }] }] }] };
+  const text = process.env.FAKE_MODE === 'bad' ? 'Désolé, voici une phrase sans JSON.' : 'Voici ton programme :\n```json\n' + JSON.stringify(prog) + '\n```';
+  console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: text }));
+}, delay));

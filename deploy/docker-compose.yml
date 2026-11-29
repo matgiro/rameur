@@ -1,0 +1,34 @@
+# Rameur — installation CasaOS
+# 1. CasaOS > Fichiers : dossier /DATA/AppData/rameur, dépose-y rameur.zip (sans le décompresser)
+# 2. CasaOS > App Store > « + » > Installer une appli personnalisée > Importer > colle ce fichier > Installer
+# 3. Ouvre http://<IP-du-NUC>:3456 > ⚙ Réglages > colle ton jeton Claude (claude setup-token)
+# Mise à jour : remplace rameur.zip dans le même dossier et redémarre l'appli.
+name: rameur
+services:
+  rameur:
+    image: node:22-bookworm-slim
+    container_name: rameur
+    restart: unless-stopped
+    ports:
+      - "3456:3000"
+    environment:
+      TZ: Europe/Paris
+      PORT: "3000"
+      DATA_DIR: /rameur/data
+      HOME: /rameur/claude-home
+      NPM_CONFIG_PREFIX: /rameur/npm
+      CLAUDE_BIN: /rameur/npm/bin/claude
+    volumes:
+      - type: bind
+        source: /DATA/AppData/rameur
+        target: /rameur
+    command: ["node", "-e", 'const fs=require("fs"),cp=require("child_process"),R=process.env.RAMEUR_DIR||"/rameur",E=process.env;const sh=c=>cp.execSync(c,{stdio:"inherit"});const apt=p=>sh("apt-get update -qq && apt-get install -y -qq --no-install-recommends "+p);const z=fs.readdirSync(R).filter(f=>f.toLowerCase().startsWith("rameur")&&f.toLowerCase().endsWith(".zip")).map(f=>R+"/"+f).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs)[0];const m=R+"/app/.installe";if(z&&(!fs.existsSync(m)||fs.statSync(z).mtimeMs>fs.statSync(m).mtimeMs)){console.log("Installation de "+z);try{cp.execSync("command -v unzip")}catch(e){apt("unzip ca-certificates")}fs.rmSync(R+"/app",{recursive:true,force:true});fs.rmSync("/tmp/r",{recursive:true,force:true});sh("unzip -q \""+z+"\" -d /tmp/r");fs.cpSync("/tmp/r/rameur",R+"/app",{recursive:true});fs.writeFileSync(m,"")}if(!fs.existsSync(R+"/app/server.js")){console.log("rameur.zip introuvable : depose-le dans /DATA/AppData/rameur puis redemarre l appli");setInterval(()=>{},1e9)}else{if(!fs.existsSync(E.CLAUDE_BIN)){console.log("Installation de Claude Code (une seule fois)");if(!fs.existsSync("/etc/ssl/certs/ca-certificates.crt"))apt("ca-certificates");sh("npm install -g --silent @anthropic-ai/claude-code")}fs.mkdirSync(E.HOME,{recursive:true});fs.mkdirSync(E.DATA_DIR,{recursive:true});console.log("Demarrage de Rameur");import(R+"/app/server.js")}']
+x-casaos:
+  architectures:
+    - amd64
+  main: rameur
+  port_map: "3456"
+  scheme: http
+  index: /
+  title:
+    en_us: Rameur

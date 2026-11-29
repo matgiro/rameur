@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title>Rameur</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="row">
+      <h1>Rameur</h1>
+      <select id="profileSelect" aria-label="Profil"></select>
+      <button id="btnEditProfile" class="icon" title="Modifier le profil">✎</button>
+      <button id="btnSettings" class="icon" title="Réglages">⚙</button>
+    </div>
+    <p id="status">Non connecté</p>
+  </header>
+
+  <main>
+    <div class="live">
+    <section id="guide" class="guide" hidden>
+      <div class="row between"><span id="guideKind" class="kind"></span><span id="guideCount" class="muted"></span></div>
+      <div id="guideNote" class="note"></div>
+      <div id="guideTarget" class="target"></div>
+      <div class="row between"><span id="guideLeft" class="left"></span><span id="guideNext" class="muted small"></span></div>
+      <div class="bar"><div id="guideBar"></div></div>
+    </section>
+
+    <section class="hero">
+      <div class="label">Allure / 500 m</div>
+      <div id="pace" class="big">–:––</div>
+    </section>
+
+    <section class="grid">
+      <div><div class="label">Cadence</div><div id="spm" class="val">–</div><div class="unit">cps/min</div></div>
+      <div><div class="label">Puissance</div><div id="power" class="val">–</div><div class="unit">W</div></div>
+      <div><div class="label">Distance</div><div id="distance" class="val">0</div><div class="unit">m</div></div>
+      <div><div class="label">Temps</div><div id="time" class="val">0:00</div><div class="unit">&nbsp;</div></div>
+      <div><div class="label">Fréq. card.</div><div id="hr" class="val">–</div><div class="unit">bpm</div></div>
+      <div><div class="label">Calories</div><div id="kcal" class="val">–</div><div class="unit">kcal</div></div>
+    </section>
+
+    </div>
+    <div class="side">
+    <div class="actions">
+      <button id="btnConnect">Connecter le rameur</button>
+      <button id="btnChooseOther" class="link" hidden>Choisir un autre rameur</button>
+      <p id="reconnectHint" class="small muted hint" hidden>Pour que Chrome se reconnecte tout seul au dernier rameur :
+        ouvre <code>chrome://flags</code>, active <b>Web Bluetooth new permissions backend</b>, relance Chrome, puis
+        connecte le rameur une dernière fois.</p>
+      <button id="btnSession" class="primary" disabled>Séance libre</button>
+      <div class="cols">
+        <button id="btnPip" hidden title="Les stats restent affichées par-dessus YouTube, Netflix…">Stats en fenêtre flottante</button>
+        <button id="btnVideo">Mode vidéo</button>
+      </div>
+      <div class="apps">
+        <button data-app="netflix" class="app netflix">Netflix</button>
+        <button data-app="youtube" class="app youtube">YouTube</button>
+        <button data-app="deezer" class="app deezer">Deezer</button>
+      </div>
+      <p class="small muted hint">💡 Sur tablette, le plus fiable est l'<b>écran partagé</b> : Rameur d'un côté, Netflix
+        ou Deezer de l'autre. Chrome garde alors la connexion au rameur, ce qui n'est pas garanti quand il passe en arrière-plan.</p>
+    </div>
+
+    <section id="programSection">
+      <h2>Programme</h2>
+      <div id="program"><p class="muted">Crée un profil pour générer un programme.</p></div>
+      <details id="programGen">
+        <summary>Générer / ajuster avec Claude</summary>
+        <textarea id="programRequest" rows="3" placeholder="Optionnel : « plus d'intervalles », « semaine trop dure », « je vise 2000 m en 8 min »…"></textarea>
+        <button id="btnGenerate" class="primary">Générer le programme</button>
+      </details>
+    </section>
+
+    <section id="historySection">
+      <h2>Historique</h2>
+      <ul id="history"></ul>
+    </section>
+    </div>
+  </main>
+
+  <div id="videoMode" class="vmode" hidden>
+    <div id="videoBar" class="vbar">
+      <input id="videoUrl" type="url" placeholder="Lien YouTube ou vidéo .mp4" inputmode="url">
+      <button id="btnVideoUrl" class="primary">▶</button>
+      <label class="filebtn">Fichier<input id="videoFile" type="file" accept="video/*" hidden></label>
+      <button id="btnVideoClose">✕</button>
+    </div>
+    <div id="appBar" class="appbar">
+      <span class="muted small">Ouvrir avec les stats flottantes :</span>
+      <button data-app="netflix" class="app netflix">Netflix</button>
+      <button data-app="youtube" class="app youtube">YouTube</button>
+      <button data-app="deezer" class="app deezer">Deezer</button>
+    </div>
+    <div id="videoBox" class="vbox"><p class="muted">Colle un lien YouTube ou choisis une vidéo du téléphone.</p></div>
+    <div id="hud" class="hud">
+      <div id="hStep" class="hstep" hidden>
+        <span id="hKind" class="kind"></span><span id="hTarget"></span><b id="hLeft"></b>
+        <div class="bar"><div id="hBar"></div></div>
+      </div>
+      <div class="hrow">
+        <div><div id="hPace" class="hbig">–:––</div><small>/500 m</small></div>
+        <div><div id="hSpm">–</div><small>cps/min</small></div>
+        <div><div id="hPower">–</div><small>W</small></div>
+        <div><div id="hDist">0</div><small>m</small></div>
+        <div><div id="hTime">0:00</div><small>temps</small></div>
+        <div><div id="hHr">–</div><small>bpm</small></div>
+        <button id="hSession" disabled>▶ Séance</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="settingsDialog">
+    <form id="settingsForm" method="dialog">
+      <h2>Réglages</h2>
+      <label>Jeton Claude (ton abonnement)
+        <input name="claudeToken" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-oat01-…">
+      </label>
+      <p id="tokenState" class="small muted"></p>
+      <p class="small muted">Sur ton PC, dans un terminal : <code>claude setup-token</code>, connecte-toi, puis colle ici
+        le jeton affiché. Il reste sur le NUC et n'est jamais renvoyé au téléphone.</p>
+      <label>Modèle<select name="model"></select></label>
+      <details>
+        <summary class="small">Clé API Anthropic (optionnel, payant à l'usage)</summary>
+        <label>Clé API<input name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-…"></label>
+        <p id="apiState" class="small muted"></p>
+        <p class="small muted">Si une clé API est renseignée, elle remplace l'abonnement.</p>
+      </details>
+      <button type="button" id="btnServer" hidden>Adresse du NUC (appli Android)</button>
+      <p id="settingsMsg" class="small"></p>
+      <div class="row between">
+        <button type="button" id="btnTestClaude">Tester</button>
+        <span class="row">
+          <button type="button" id="btnCloseSettings">Fermer</button>
+          <button type="submit" class="primary">Enregistrer</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="profileDialog">
+    <form id="profileForm" method="dialog">
+      <h2 id="profileTitle">Nouveau profil</h2>
+      <label>Prénom<input name="name" required></label>
+      <div class="cols">
+        <label>Âge<input name="age" type="number" min="8" max="100" inputmode="numeric"></label>
+        <label>Sexe<select name="sex"><option value="">—</option><option>homme</option><option>femme</option></select></label>
+      </div>
+      <div class="cols">
+        <label>Taille (cm)<input name="heightCm" type="number" min="100" max="230" inputmode="numeric"></label>
+        <label>Poids (kg)<input name="weightKg" type="number" min="25" max="250" step="0.1" inputmode="decimal"></label>
+      </div>
+      <label>Niveau au rameur
+        <select name="level"><option>débutant</option><option>intermédiaire</option><option>confirmé</option></select>
+      </label>
+      <label>Objectifs<textarea name="goals" rows="2" placeholder="Perte de poids, endurance, 5 km en 25 min…"></textarea></label>
+      <div class="cols3">
+        <label>Séances / sem.<input name="sessionsPerWeek" type="number" min="1" max="7" value="3" inputmode="numeric"></label>
+        <label>Durée max (min)<input name="maxMinutes" type="number" min="10" max="120" value="30" inputmode="numeric"></label>
+        <label>Semaines<input name="weeks" type="number" min="2" max="12" value="6" inputmode="numeric"></label>
+      </div>
+      <label>Contraintes / santé<textarea name="constraints" rows="2" placeholder="Optionnel : mal de dos, genou…"></textarea></label>
+      <div class="row between">
+        <button type="button" id="btnDeleteProfile" class="danger">Supprimer</button>
+        <span class="row">
+          <button type="button" id="btnCancelProfile">Annuler</button>
+          <button type="submit" class="primary">Enregistrer</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

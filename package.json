@@ -1,0 +1,11 @@
+{
+  "name": "rameur",
+  "version": "1.0.0",
+  "description": "PWA de suivi pour rameur FTMS (Merach R50 Pro) avec historique sur le NUC",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/ftms.test.js && node test/workout.test.js && node test/api.test.js"
+  },
+  "engines": { "node": ">=18" }
+}
