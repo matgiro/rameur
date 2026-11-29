@@ -27,6 +27,7 @@ x-casaos:
   architectures:
     - amd64
   main: rameur
+  icon: https://raw.githubusercontent.com/matgiro/rameur/main/public/icon-512.png
   port_map: "3456"
   scheme: http
   index: /

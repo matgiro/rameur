@@ -74,6 +74,8 @@ class RowerService : Service() {
         @Volatile var listener: ((String) -> Unit)? = null
         @Volatile var instance: RowerService? = null
         @Volatile var overlayOn = false
+        /** Rameur est à l'écran : la bulle reste cachée */
+        @Volatile var appInFront = false
 
         fun command(ctx: Context, action: String) {
             val i = Intent(ctx, RowerService::class.java).setAction(action)
@@ -358,13 +360,19 @@ class RowerService : Service() {
         else { c.value = value; c.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT; g.writeCharacteristic(c) }
 
     // ---------- Bulle de stats ----------
+    // Carte sombre de largeur fixe : allure en grand, 4 stats en ligne, étape guidée avec barre.
+    // ↩ ramène dans l'appli, ✕ ferme ; glisser pour déplacer, toucher pour réduire.
     private var overlay: LinearLayout? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private lateinit var tvPace: TextView
-    private lateinit var tvLine: TextView
+    private lateinit var tvPaceSub: TextView
+    private lateinit var cells: List<TextView>
+    private lateinit var statsRow: LinearLayout
+    private lateinit var stepBlock: LinearLayout
     private lateinit var tvStep: TextView
+    private lateinit var tvLeft: TextView
     private lateinit var tvTarget: TextView
-    private lateinit var details: LinearLayout
+    private lateinit var barFill: View
     private var compact = false
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -374,6 +382,28 @@ class RowerService : Service() {
         setTextColor(Color.parseColor(color))
         if (bold) typeface = Typeface.DEFAULT_BOLD
         fontFeatureSettings = "tnum"
+        includeFontPadding = false
+    }
+
+    private fun roundButton(label: String, onClick: () -> Unit) = text(16f, "#FFFFFF", true).apply {
+        text = label
+        gravity = Gravity.CENTER
+        background = GradientDrawable().apply { setColor(Color.parseColor("#33FFFFFF")); cornerRadius = dp(16).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginStart = dp(6) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun expandedWidth() = dp(300)
+    private fun compactWidth() = dp(200)
+
+    private fun openApp() {
+        startActivity(Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    }
+
+    /** L'appli Rameur est au premier plan : la bulle se cache (elle ne sert qu'au-dessus des autres applis). */
+    fun refreshVisibility() {
+        handler.post { overlay?.visibility = if (appInFront) View.GONE else View.VISIBLE }
     }
 
     private fun showOverlay() {
@@ -381,33 +411,79 @@ class RowerService : Service() {
         val wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val store = prefs(this)
 
-        tvPace = text(34f, "#E8EDF7", true)
-        val close = text(16f, "#8A96AD").apply { text = "  ✕"; setOnClickListener { hideOverlay(); stopIfIdle() } }
+        // Ligne 1 : allure + boutons
+        tvPace = text(34f, "#FFFFFF", true).apply { text = "–:––" }
+        tvPaceSub = text(11f, "#9CA3AF").apply { text = "/500 m" }
+        val paceBlock = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(tvPace)
+            addView(tvPaceSub)
+        }
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(tvPace)
-            addView(text(12f, "#8A96AD").apply { text = " /500" })
-            addView(View(this@RowerService), LinearLayout.LayoutParams(0, 1, 1f))
-            addView(close)
+            addView(paceBlock, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(roundButton("↩") { openApp() })
+            addView(roundButton("✕") { hideOverlay(); stopIfIdle() })
         }
-        tvLine = text(15f, "#E8EDF7", true)
-        tvStep = text(13f, "#3EA6FF", true)
-        tvTarget = text(12f, "#8A96AD")
-        details = LinearLayout(this).apply {
+
+        // Ligne 2 : 4 stats de même largeur
+        val units = listOf("cps/min", "W", "m", "temps")
+        val values = mutableListOf<TextView>()
+        statsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, 0)
+            units.forEach { u ->
+                val v = text(17f, "#FFFFFF", true).apply { text = "–"; gravity = Gravity.CENTER }
+                values += v
+                addView(LinearLayout(this@RowerService).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    addView(v)
+                    addView(text(10f, "#9CA3AF").apply { text = u; gravity = Gravity.CENTER })
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            }
+        }
+        cells = values
+
+        // Ligne 3 : étape guidée
+        tvStep = text(12f, "#FC5200", true)
+        tvLeft = text(15f, "#FFFFFF", true)
+        tvTarget = text(12f, "#D1D5DB")
+        val stepHead = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(tvStep, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(tvLeft)
+        }
+        barFill = View(this).apply {
+            background = GradientDrawable().apply { setColor(Color.parseColor("#FC5200")); cornerRadius = dp(2).toFloat() }
+        }
+        val bar = android.widget.FrameLayout(this).apply {
+            background = GradientDrawable().apply { setColor(Color.parseColor("#33FFFFFF")); cornerRadius = dp(2).toFloat() }
+            addView(barFill, android.widget.FrameLayout.LayoutParams(0, dp(4)))
+        }
+        stepBlock = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(tvLine); addView(tvStep); addView(tvTarget)
+            setPadding(0, dp(10), 0, 0)
+            addView(stepHead)
+            addView(tvTarget, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
+            addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4)).apply { topMargin = dp(6) })
+            visibility = View.GONE
         }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(6), dp(10), dp(8))
-            background = GradientDrawable().apply { setColor(Color.parseColor("#E60B1220")); cornerRadius = dp(16).toFloat() }
-            addView(top); addView(details)
+            setPadding(dp(14), dp(10), dp(10), dp(12))
+            background = GradientDrawable().apply { setColor(Color.parseColor("#EB111827")); cornerRadius = dp(18).toFloat() }
+            elevation = dp(6).toFloat()
+            addView(top)
+            addView(statsRow)
+            addView(stepBlock)
         }
-        tvPace.text = "–:––"
 
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            expandedWidth(), WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
@@ -430,7 +506,10 @@ class RowerService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (abs(e.rawX - downX) < dp(8) && abs(e.rawY - downY) < dp(8)) {
                         compact = !compact
-                        details.visibility = if (compact) View.GONE else View.VISIBLE
+                        statsRow.visibility = if (compact) View.GONE else View.VISIBLE
+                        if (compact) stepBlock.visibility = View.GONE
+                        params.width = if (compact) compactWidth() else expandedWidth()
+                        wm.updateViewLayout(v, params)
                     } else store.edit().putInt("bubbleX", params.x).putInt("bubbleY", params.y).apply()
                     true
                 }
@@ -438,6 +517,7 @@ class RowerService : Service() {
             }
         }
 
+        if (appInFront) root.visibility = View.GONE
         wm.addView(root, params)
         overlay = root
         overlayParams = params
@@ -454,6 +534,10 @@ class RowerService : Service() {
         }
     }
 
+    private fun kindColor(kind: String) = Color.parseColor(when (kind) {
+        "warmup", "cooldown" -> "#34D399"; "rest" -> "#FBBF24"; "work" -> "#FC5200"; else -> "#60A5FA"
+    })
+
     fun updateOverlay(json: String) {
         handler.post {
             if (overlay == null) return@post
@@ -461,21 +545,26 @@ class RowerService : Service() {
                 val o = JSONObject(json)
                 tvPace.text = o.optString("pace", "–:––")
                 tvPace.setTextColor(Color.parseColor(when (o.optString("paceState")) {
-                    "ok" -> "#4ADE80"; "slow" -> "#FBBF24"; "fast" -> "#3EA6FF"; else -> "#E8EDF7"
+                    "ok" -> "#34D399"; "slow" -> "#FBBF24"; "fast" -> "#60A5FA"; else -> "#FFFFFF"
                 }))
                 val hr = o.optString("hr")
-                tvLine.text = "${o.optString("spm")} cps/min · ${o.optString("power")} W · ${o.optString("distance")} m · ${o.optString("time")}" +
-                    (if (hr.isNotEmpty()) " · ♥ $hr" else "")
+                tvPaceSub.text = if (hr.isNotEmpty()) "/500 m   ♥ $hr" else "/500 m"
+                val vals = listOf(o.optString("spm"), o.optString("power"), o.optString("distance"), o.optString("time"))
+                cells.forEachIndexed { i, tv -> tv.text = vals[i] }
+
                 val step = o.optJSONObject("step")
-                if (step == null) {
-                    tvStep.visibility = View.GONE; tvTarget.visibility = View.GONE
+                if (step == null || compact) {
+                    stepBlock.visibility = View.GONE
                 } else {
-                    tvStep.visibility = View.VISIBLE; tvTarget.visibility = View.VISIBLE
-                    tvStep.text = "${step.optString("label").uppercase()}  ${step.optString("left")}"
-                    tvStep.setTextColor(Color.parseColor(when (step.optString("kind")) {
-                        "warmup", "cooldown" -> "#4ADE80"; "rest" -> "#FBBF24"; "work" -> "#FF7A59"; else -> "#3EA6FF"
-                    }))
+                    stepBlock.visibility = View.VISIBLE
+                    val color = kindColor(step.optString("kind"))
+                    tvStep.text = step.optString("label").uppercase()
+                    tvStep.setTextColor(color)
+                    tvLeft.text = step.optString("left")
                     tvTarget.text = step.optString("target")
+                    (barFill.background as GradientDrawable).setColor(color)
+                    val full = expandedWidth() - dp(24)
+                    barFill.layoutParams = barFill.layoutParams.apply { width = (full * step.optDouble("ratio", 0.0)).toInt().coerceIn(0, full) }
                 }
             } catch (_: Exception) { }
         }

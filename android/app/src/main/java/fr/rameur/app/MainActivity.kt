@@ -43,11 +43,15 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.parseColor("#0B1220")
-        window.navigationBarColor = Color.parseColor("#0B1220")
+        // Barres système claires, assorties au thème de l'appli
+        window.statusBarColor = Color.WHITE
+        window.navigationBarColor = Color.parseColor("#F3F4F6")
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#0B1220"))
+        web.setBackgroundColor(Color.parseColor("#F3F4F6"))
         setContentView(web)
 
         with(web.settings) {
@@ -106,6 +110,19 @@ class MainActivity : Activity() {
         RowerService.listener = { js -> runOnUiThread { web.evaluateJavascript(js, null) } }
 
         if (prefs.getString("server", null) == null) askServer(null) else web.loadUrl(serverUrl())
+    }
+
+    // La bulle ne s'affiche que quand Rameur n'est pas à l'écran
+    override fun onResume() {
+        super.onResume()
+        RowerService.appInFront = true
+        RowerService.instance?.refreshVisibility()
+    }
+
+    override fun onPause() {
+        RowerService.appInFront = false
+        RowerService.instance?.refreshVisibility()
+        super.onPause()
     }
 
     override fun onDestroy() {

@@ -123,13 +123,10 @@ L'appli est alors sur `https://<IP-du-NUC>:8443`.
   Garde le Bluetooth actif : laisse Chrome en arrière-plan, ne le ferme pas. Si Android coupe la
   connexion après un moment, désactive l'optimisation de batterie pour Chrome
   (Paramètres → Applis → Chrome → Batterie → Sans restriction).
-- **Mode vidéo** : lecteur intégré en plein écran (lien YouTube, lien .mp4 ou vidéo du téléphone)
-  avec un bandeau de stats en bas. Touche le bandeau pour afficher ou masquer la barre du haut.
-  Pas de Netflix ici (ils interdisent l'intégration) : utilise la fenêtre flottante.
 - **Tablette** : l'écran partagé d'Android marche aussi (appli Rameur d'un côté, vidéo de l'autre).
   L'affichage s'adapte aux petites fenêtres (fenêtre contextuelle, écran partagé) : seules les
   stats essentielles restent, en grand.
-- **Netflix / YouTube / Deezer** : boutons sur l'écran principal et en mode vidéo. Ils lancent
+- **Netflix / YouTube / Deezer** : boutons sur l'écran principal. Ils lancent
   l'appli Android (jamais un onglet : la page Rameur reste ouverte). Netflix et YouTube ouvrent
   d'abord la fenêtre flottante des stats.
   ⚠️ Chrome peut couper le Bluetooth quand il passe en arrière-plan. La séance continue et la
@@ -148,6 +145,7 @@ NUC) et ajoute ce que Chrome ne sait pas faire :
   Deezer, YouTube et écran éteint ; reconnexion automatique au dernier rameur.
 - **Bulle de stats** par-dessus n'importe quelle appli (déplaçable ; un toucher la réduit, ✕ la ferme).
 - Boutons Netflix / YouTube / Deezer qui ouvrent directement les applis (avec la bulle).
+- Bulle : ↩ revient dans Rameur, ✕ la ferme ; elle se cache toute seule quand Rameur est à l'écran.
 - Pas besoin de HTTPS ni de réglage `chrome://flags`.
 
 ### Fabriquer l'APK avec GitHub (rien à installer)
@@ -175,7 +173,7 @@ Alternative : ouvre le dossier `android` dans **Android Studio** → Build → B
 | `public/app.js` | Connexion BLE, Control Point, séance, envoi au NUC |
 | `public/workout.js` | Moteur de séance guidée (étapes au temps ou à la distance) |
 | `server.js` | Fichiers statiques + API séances et profils |
-| `public/overlay.js` | Fenêtre flottante (canvas → vidéo Picture-in-Picture), lecteur du mode vidéo |
+| `public/overlay.js` | Fenêtre flottante dans Chrome (canvas → vidéo Picture-in-Picture), lanceurs d'applis |
 | `settings.js` | Réglages (jeton Claude, modèle, clé API facultative) stockés sur le NUC |
 | `coach.js` | Appel à Claude Code (`claude -p`, abonnement) ou à l'API, normalisation du programme |
 | `deploy/docker-compose.yml` | Appli personnalisée CasaOS |

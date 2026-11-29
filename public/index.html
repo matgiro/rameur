@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1220">
+  <meta name="theme-color" content="#ffffff">
   <title>Rameur</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <div class="row">
-      <h1>Rameur</h1>
+      <h1><img src="icon.svg" class="logo" alt="">Rameur</h1>
       <select id="profileSelect" aria-label="Profil"></select>
       <button id="btnEditProfile" class="icon" title="Modifier le profil">✎</button>
       <button id="btnSettings" class="icon" title="Réglages">⚙</button>
@@ -55,7 +56,6 @@
       <button id="btnSession" class="primary" disabled>Séance libre</button>
       <div class="cols">
         <button id="btnPip" hidden title="Les stats restent affichées par-dessus YouTube, Netflix…">Stats en fenêtre flottante</button>
-        <button id="btnVideo">Mode vidéo</button>
       </div>
       <div class="apps">
         <button data-app="netflix" class="app netflix">Netflix</button>
@@ -82,37 +82,6 @@
     </section>
     </div>
   </main>
-
-  <div id="videoMode" class="vmode" hidden>
-    <div id="videoBar" class="vbar">
-      <input id="videoUrl" type="url" placeholder="Lien YouTube ou vidéo .mp4" inputmode="url">
-      <button id="btnVideoUrl" class="primary">▶</button>
-      <label class="filebtn">Fichier<input id="videoFile" type="file" accept="video/*" hidden></label>
-      <button id="btnVideoClose">✕</button>
-    </div>
-    <div id="appBar" class="appbar">
-      <span class="muted small">Ouvrir avec les stats flottantes :</span>
-      <button data-app="netflix" class="app netflix">Netflix</button>
-      <button data-app="youtube" class="app youtube">YouTube</button>
-      <button data-app="deezer" class="app deezer">Deezer</button>
-    </div>
-    <div id="videoBox" class="vbox"><p class="muted">Colle un lien YouTube ou choisis une vidéo du téléphone.</p></div>
-    <div id="hud" class="hud">
-      <div id="hStep" class="hstep" hidden>
-        <span id="hKind" class="kind"></span><span id="hTarget"></span><b id="hLeft"></b>
-        <div class="bar"><div id="hBar"></div></div>
-      </div>
-      <div class="hrow">
-        <div><div id="hPace" class="hbig">–:––</div><small>/500 m</small></div>
-        <div><div id="hSpm">–</div><small>cps/min</small></div>
-        <div><div id="hPower">–</div><small>W</small></div>
-        <div><div id="hDist">0</div><small>m</small></div>
-        <div><div id="hTime">0:00</div><small>temps</small></div>
-        <div><div id="hHr">–</div><small>bpm</small></div>
-        <button id="hSession" disabled>▶ Séance</button>
-      </div>
-    </div>
-  </div>
 
   <dialog id="settingsDialog">
     <form id="settingsForm" method="dialog">

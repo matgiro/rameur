@@ -1,6 +1,6 @@
 import { FTMS_SERVICE, ROWER_DATA, CONTROL_POINT, parseRowerData, formatPace, formatTime } from './ftms.js';
 import { Workout, KIND_LABEL, stepSize, sessionMinutes } from './workout.js';
-import { StatsPip, playerFor, videoEl, openApp, APPS, isAndroid } from './overlay.js';
+import { StatsPip, openApp, APPS, isAndroid } from './overlay.js';
 import { native, initNative, pushOverlay, NATIVE_PKGS } from './native.js';
 
 const $ = (id) => document.getElementById(id);
@@ -187,7 +187,6 @@ async function startSession(programSession = null) {
   state.timer = setInterval(tick, 1000);
   $('btnSession').textContent = 'Terminer la séance';
   $('btnSession').classList.add('stop');
-  $('hSession').textContent = '■ Stop';
   $('guide').hidden = !state.workout;
   if (state.workout) {
     cue(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -325,44 +324,7 @@ function render() {
     $('guideNext').textContent = v.step.next;
     $('guideBar').style.width = `${v.step.ratio * 100}%`;
   }
-  if (!$('videoMode').hidden) renderHud(v);
   if (native) pushOverlay(v, formatPace, formatTime);
-}
-
-function renderHud(v) {
-  $('hPace').textContent = formatPace(v.pace);
-  $('hPace').className = `hbig ${v.paceState}`;
-  $('hSpm').textContent = v.spm ?? '–';
-  $('hPower').textContent = v.power ?? '–';
-  $('hDist').textContent = v.distance;
-  $('hTime').textContent = formatTime(v.time);
-  $('hHr').textContent = v.heartRate ?? '–';
-  $('hStep').hidden = !v.step;
-  if (v.step) {
-    $('hKind').textContent = v.step.label;
-    $('hKind').dataset.kind = v.step.kind;
-    $('hTarget').textContent = [v.step.target || v.step.note, v.step.lever && `levier ${v.step.lever}`].filter(Boolean).join(' · ');
-    $('hLeft').textContent = v.step.left;
-    $('hBar').style.width = `${v.step.ratio * 100}%`;
-  }
-}
-
-// ---------- Mode vidéo (lecteur intégré + stats en surimpression) ----------
-async function openVideoMode() {
-  $('videoMode').hidden = false;
-  render();
-  try { await $('videoMode').requestFullscreen?.(); await screen.orientation?.lock?.('landscape'); } catch {}
-}
-
-function closeVideoMode() {
-  $('videoBox').replaceChildren();
-  $('videoMode').hidden = true;
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-}
-
-function loadVideo(el) {
-  $('videoBox').replaceChildren(el);
-  $('videoBar').classList.add('collapsed');
 }
 
 // ---------- Fenêtre flottante (Picture-in-Picture) ----------
@@ -401,8 +363,7 @@ function status(msg, err = false) { const el = $('status'); el.textContent = msg
 
 function refreshButtons() {
   $('btnSession').disabled = !state.device && !state.session;
-  if (!state.session) { $('btnSession').textContent = 'Séance libre'; $('hSession').textContent = '▶ Séance'; }
-  $('hSession').disabled = $('btnSession').disabled;
+  if (!state.session) $('btnSession').textContent = 'Séance libre';
   document.querySelectorAll('[data-start]').forEach((b) => { b.disabled = !state.device || !!state.session; });
 }
 
@@ -617,15 +578,7 @@ $('program').addEventListener('click', (e) => {
   if (id) startSession(findProgramSession(id));
 });
 
-$('btnVideo').onclick = openVideoMode;
 document.querySelectorAll('[data-app]').forEach((b) => { b.onclick = () => launchApp(b.dataset.app); });
-$('btnVideoClose').onclick = closeVideoMode;
-$('hSession').onclick = () => $('btnSession').click();
-$('btnVideoUrl').onclick = () => { const u = $('videoUrl').value.trim(); if (u) loadVideo(playerFor(u)); };
-$('videoUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnVideoUrl').click(); });
-$('videoFile').onchange = (e) => { const f = e.target.files[0]; if (f) loadVideo(videoEl(URL.createObjectURL(f))); };
-$('hud').onclick = (e) => { if (!e.target.closest('button')) $('videoBar').classList.toggle('collapsed'); };
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('videoMode').hidden) closeVideoMode(); });
 if (native) {
   initNative({
     onData: (v) => onData(parseRowerData(v)),

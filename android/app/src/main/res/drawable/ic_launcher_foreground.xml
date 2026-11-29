@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rameur dans son bateau (même dessin que public/icon.svg), réduit pour la zone sûre des icônes adaptatives -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256" android:pivotY="276"
+        android:scaleX="0.62" android:scaleY="0.62"
+        android:translateY="-20">
+        <path android:pathData="M78,418 q30,-20 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0"
+            android:strokeColor="#FFFFFF" android:strokeAlpha="0.55" android:strokeWidth="16"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M264,238 L158,392"
+            android:strokeColor="#FFFFFF" android:strokeWidth="16" android:strokeLineCap="round" />
+        <path android:pathData="M300,300 L176,300"
+            android:strokeColor="#FFFFFF" android:strokeWidth="34" android:strokeLineCap="round" />
+        <path android:pathData="M300,300 L334,204"
+            android:strokeColor="#FFFFFF" android:strokeWidth="40" android:strokeLineCap="round" />
+        <path android:pathData="M330,218 L296,256 L262,238"
+            android:strokeColor="#FFFFFF" android:strokeWidth="24"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M96,330 Q256,372 424,322"
+            android:strokeColor="#FFFFFF" android:strokeWidth="26" android:strokeLineCap="round" />
+        <path android:pathData="M314,154 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0 z" android:fillColor="#FFFFFF" />
+        <group android:rotation="35" android:pivotX="150" android:pivotY="404">
+            <path android:pathData="M133,404 a17,36 0 1,0 34,0 a17,36 0 1,0 -34,0 z" android:fillColor="#FFFFFF" />
+        </group>
+    </group>
+</vector>

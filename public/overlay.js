@@ -84,26 +84,6 @@ export class StatsPip {
   }
 }
 
-// Lien YouTube / vidéo directe -> élément à insérer dans le lecteur
-export function playerFor(url) {
-  const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
-  if (yt) {
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&playsinline=1&rel=0`;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    return f;
-  }
-  if (/\.(mp4|webm|m4v|mov|mkv)(\?|$)/i.test(url)) return videoEl(url);
-  const f = document.createElement('iframe');
-  f.src = url; f.allow = 'autoplay; fullscreen';
-  return f;
-}
-
-export function videoEl(src) {
-  return Object.assign(document.createElement('video'), { src, controls: true, autoplay: true, playsInline: true });
-}
-
 // Applis Android ouvertes depuis l'appli (Netflix et Deezer refusent l'affichage dans une page).
 // On passe par un « intent » Android SANS adresse de secours : la page Rameur n'est jamais remplacée
 // par le site de l'appli (sinon la connexion au rameur est perdue).

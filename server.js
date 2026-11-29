@@ -14,7 +14,7 @@ const DATA = process.env.DATA_DIR || join(ROOT, 'data');
 const SESSIONS = join(DATA, 'sessions');
 const PROFILES = join(DATA, 'profiles');
 const PORT = Number(process.env.PORT) || 3000;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const PROFILE_FIELDS = ['name', 'sex', 'age', 'heightCm', 'weightKg', 'level', 'goals', 'sessionsPerWeek', 'maxMinutes', 'weeks', 'constraints'];
 
 await mkdir(SESSIONS, { recursive: true });
