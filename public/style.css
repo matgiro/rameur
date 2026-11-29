@@ -1,8 +1,8 @@
 /* Rameur — thème clair, inspiré des applis de sport (cartes blanches, accent orange, gros chiffres) */
 :root {
   --bg: #f3f4f6; --card: #ffffff; --txt: #111827; --mut: #6b7280; --line: #e5e7eb;
-  --acc: #fc5200; --acc2: #ff8a3d; --acc-soft: #fff1e8;
-  --ok: #16a34a; --slow: #d97706; --fast: #2563eb; --red: #dc2626;
+  --acc: #1766e8; --acc2: #3b9bff; --acc-soft: #eaf2ff; --acc-ink: #1e3a8a;
+  --ok: #16a34a; --slow: #d97706; --fast: #7c3aed; --red: #dc2626;
   --shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 2px 8px rgba(17, 24, 39, .06);
   --r: 16px;
 }
@@ -30,7 +30,7 @@ select:focus, input:focus, textarea:focus { outline: 2px solid var(--acc); outli
 header select { width: auto; max-width: 45%; padding: 8px 10px; font-weight: 600; }
 button { font: inherit; font-weight: 700; padding: 13px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--txt); cursor: pointer; }
 button:active { transform: scale(.98); }
-button.primary { background: var(--acc); border-color: var(--acc); color: #fff; box-shadow: 0 4px 12px rgba(252, 82, 0, .28); }
+button.primary { background: var(--acc); border-color: var(--acc); color: #fff; box-shadow: 0 4px 12px rgba(23, 102, 232, .28); }
 button.primary.stop { background: var(--red); border-color: var(--red); box-shadow: 0 4px 12px rgba(220, 38, 38, .25); }
 button:disabled { opacity: .45; box-shadow: none; }
 button.icon { padding: 7px 11px; border-radius: 12px; font-size: 18px; line-height: 1; }
@@ -39,11 +39,11 @@ button.link { background: none; border: 0; color: var(--acc); padding: 2px; font
 
 /* ---------- Stats en direct ---------- */
 .label { color: var(--mut); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.hero { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; border-radius: var(--r); padding: 14px 16px 10px; text-align: center; box-shadow: 0 6px 18px rgba(252, 82, 0, .25); transition: background .4s; }
+.hero { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; border-radius: var(--r); padding: 14px 16px 10px; text-align: center; box-shadow: 0 6px 18px rgba(23, 102, 232, .25); transition: background .4s; }
 .hero .label { color: rgba(255, 255, 255, .85); }
 .hero:has(.big.ok) { background: linear-gradient(135deg, #16a34a, #34d399); box-shadow: 0 6px 18px rgba(22, 163, 74, .25); }
 .hero:has(.big.slow) { background: linear-gradient(135deg, #d97706, #fbbf24); }
-.hero:has(.big.fast) { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+.hero:has(.big.fast) { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
 .big { font-size: clamp(56px, min(18vw, 14vh), 128px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -.03em; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
 .grid > div { background: var(--card); border-radius: 14px; padding: 12px 6px 10px; text-align: center; box-shadow: var(--shadow); }
@@ -73,7 +73,7 @@ button.link { background: none; border: 0; color: var(--acc); padding: 2px; font
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 button.app { padding: 11px; font-weight: 800; }
 button.netflix { color: #e50914; } button.youtube { color: #ff0033; } button.deezer { color: #a238ff; }
-.hint { background: var(--acc-soft); color: #7c2d12; border-radius: 12px; padding: 10px 12px; }
+.hint { background: var(--acc-soft); color: var(--acc-ink); border-radius: 12px; padding: 10px 12px; }
 
 /* ---------- Programme et historique ---------- */
 h2 { font-size: 18px; font-weight: 800; margin: 22px 0 10px; letter-spacing: -.01em; }
@@ -88,7 +88,7 @@ details.week summary { font-weight: 700; cursor: pointer; }
 .steps { padding-left: 18px; font-size: 13px; color: var(--mut); display: grid; gap: 3px; }
 .steps .kind { font-size: 11px; }
 .steps b { color: var(--acc); }
-.lever { font-size: 13px; background: var(--acc-soft); color: #7c2d12; border-radius: 10px; padding: 6px 10px; }
+.lever { font-size: 13px; background: var(--acc-soft); color: var(--acc-ink); border-radius: 10px; padding: 6px 10px; }
 .lever b { color: var(--acc); }
 .tips { padding-left: 18px; margin-top: 8px; font-size: 14px; display: grid; gap: 6px; }
 #programGen { margin-top: 8px; }

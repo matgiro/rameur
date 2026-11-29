@@ -447,7 +447,7 @@ class RowerService : Service() {
         cells = values
 
         // Ligne 3 : étape guidée
-        tvStep = text(12f, "#FC5200", true)
+        tvStep = text(12f, "#60A5FA", true)
         tvLeft = text(15f, "#FFFFFF", true)
         tvTarget = text(12f, "#D1D5DB")
         val stepHead = LinearLayout(this).apply {
@@ -457,7 +457,7 @@ class RowerService : Service() {
             addView(tvLeft)
         }
         barFill = View(this).apply {
-            background = GradientDrawable().apply { setColor(Color.parseColor("#FC5200")); cornerRadius = dp(2).toFloat() }
+            background = GradientDrawable().apply { setColor(Color.parseColor("#3B9BFF")); cornerRadius = dp(2).toFloat() }
         }
         val bar = android.widget.FrameLayout(this).apply {
             background = GradientDrawable().apply { setColor(Color.parseColor("#33FFFFFF")); cornerRadius = dp(2).toFloat() }
@@ -535,7 +535,7 @@ class RowerService : Service() {
     }
 
     private fun kindColor(kind: String) = Color.parseColor(when (kind) {
-        "warmup", "cooldown" -> "#34D399"; "rest" -> "#FBBF24"; "work" -> "#FC5200"; else -> "#60A5FA"
+        "warmup", "cooldown" -> "#34D399"; "rest" -> "#FBBF24"; "work" -> "#60A5FA"; else -> "#60A5FA"
     })
 
     fun updateOverlay(json: String) {
@@ -545,7 +545,7 @@ class RowerService : Service() {
                 val o = JSONObject(json)
                 tvPace.text = o.optString("pace", "–:––")
                 tvPace.setTextColor(Color.parseColor(when (o.optString("paceState")) {
-                    "ok" -> "#34D399"; "slow" -> "#FBBF24"; "fast" -> "#60A5FA"; else -> "#FFFFFF"
+                    "ok" -> "#34D399"; "slow" -> "#FBBF24"; "fast" -> "#A78BFA"; else -> "#FFFFFF"
                 }))
                 val hr = o.optString("hr")
                 tvPaceSub.text = if (hr.isNotEmpty()) "/500 m   ♥ $hr" else "/500 m"

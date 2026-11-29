@@ -5,7 +5,7 @@
 import { formatPace, formatTime } from './ftms.js';
 
 const COL = { bg: '#0b1220', card: '#141d30', txt: '#e8edf7', mut: '#8a96ad', acc: '#3ea6ff',
-  ok: '#4ade80', slow: '#fbbf24', fast: '#3ea6ff', warmup: '#4ade80', cooldown: '#4ade80', rest: '#fbbf24', work: '#ff7a59' };
+  ok: '#4ade80', slow: '#fbbf24', fast: '#a78bfa', warmup: '#4ade80', cooldown: '#4ade80', rest: '#fbbf24', work: '#60a5fa' };
 
 export function drawStats(ctx, v, W, H) {
   ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, W, H);
