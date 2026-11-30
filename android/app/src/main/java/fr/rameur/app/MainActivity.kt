@@ -9,6 +9,12 @@ import android.bluetooth.BluetoothManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -39,6 +45,44 @@ class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var fullscreenView: View? = null
     private var serverDialogOpen = false
+
+    // Voix : synthèse Android en français ; baisse le son de Netflix/Deezer pendant la phrase
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private val audio by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
+    private val speechAttrs = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .build()
+    private val focus by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(speechAttrs).build()
+    }
+
+    private fun initVoice() {
+        tts = TextToSpeech(this) { status -> onVoiceReady(status) }
+    }
+
+    private fun onVoiceReady(status: Int) {
+        val engine = tts
+        if (engine != null && status == TextToSpeech.SUCCESS) {
+            val r = engine.setLanguage(Locale.FRANCE)
+            ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
+            engine.setAudioAttributes(speechAttrs)
+            engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) { audio.abandonAudioFocusRequest(focus) }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) { audio.abandonAudioFocusRequest(focus) }
+            })
+        }
+    }
+
+    private fun say(text: String) {
+        val engine = tts ?: return
+        if (!ttsReady) return
+        audio.requestAudioFocus(focus)
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rameur-" + System.currentTimeMillis())
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,6 +152,7 @@ class MainActivity : Activity() {
         }
 
         RowerService.listener = { js -> runOnUiThread { web.evaluateJavascript(js, null) } }
+        initVoice()
 
         if (prefs.getString("server", null) == null) askServer(null) else web.loadUrl(serverUrl())
     }
@@ -126,6 +171,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        tts?.shutdown()
+        tts = null
         RowerService.listener = null
         super.onDestroy()
     }
@@ -274,6 +321,13 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun changeServer() = runOnUiThread { askServer(null) }
+
+        @JavascriptInterface fun speak(text: String) = runOnUiThread { say(text) }
+
+        @JavascriptInterface fun stopSpeaking() = runOnUiThread {
+            tts?.stop()
+            audio.abandonAudioFocusRequest(focus)
+        }
 
         @JavascriptInterface fun serverUrl(): String = this@MainActivity.serverUrl()
     }

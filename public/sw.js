@@ -1,6 +1,6 @@
 // Cache de l'interface pour un démarrage rapide ; l'API passe toujours par le réseau
-const CACHE = 'rameur-v15';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'ftms.js', 'workout.js', 'overlay.js', 'native.js', 'manifest.json', 'icon.svg', 'icon-192.png'];
+const CACHE = 'rameur-v16';
+const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'ftms.js', 'workout.js', 'overlay.js', 'native.js', 'charts.js', 'voice.js', 'manifest.json', 'icon.svg', 'icon-192.png'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))));
 self.addEventListener('activate', (e) => e.waitUntil(

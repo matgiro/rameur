@@ -13,8 +13,9 @@
 <body>
   <header>
     <div class="row">
-      <h1><img src="icon.svg" class="logo" alt="">Rameur</h1>
+      <h1><img src="icon.svg" class="logo" alt=""><span class="brand">Rameur</span></h1>
       <select id="profileSelect" aria-label="Profil"></select>
+      <button id="btnMute" class="icon" title="Couper la voix">🔊</button>
       <button id="btnEditProfile" class="icon" title="Modifier le profil">✎</button>
       <button id="btnSettings" class="icon" title="Réglages">⚙</button>
     </div>
@@ -47,6 +48,7 @@
 
     </div>
     <div class="side">
+    <section id="liveChart" class="chart-live" hidden></section>
     <div class="actions">
       <button id="btnConnect">Connecter le rameur</button>
       <button id="btnChooseOther" class="link" hidden>Choisir un autre rameur</button>
@@ -83,6 +85,15 @@
     </div>
   </main>
 
+  <dialog id="sessionDialog" class="wide">
+    <div class="row between"><h2 id="sdTitle">Séance</h2><button id="btnCloseSession" class="icon">✕</button></div>
+    <div id="sdSummary" class="sd-summary"></div>
+    <div class="chart-box"><h3>Cadence <span class="muted">cps/min</span></h3><div id="sdSpm"></div></div>
+    <div class="chart-box"><h3>Allure <span class="muted">/500 m</span></h3><div id="sdPace"></div></div>
+    <div class="chart-box"><h3>Puissance <span class="muted">W</span></h3><div id="sdPower"></div></div>
+    <div class="chart-box"><h3>Fréquence cardiaque <span class="muted">bpm</span></h3><div id="sdHr"></div></div>
+  </dialog>
+
   <dialog id="settingsDialog">
     <form id="settingsForm" method="dialog">
       <h2>Réglages</h2>
@@ -93,6 +104,7 @@
       <p class="small muted">Sur ton PC, dans un terminal : <code>claude setup-token</code>, connecte-toi, puis colle ici
         le jeton affiché. Il reste sur le NUC et n'est jamais renvoyé au téléphone.</p>
       <label>Modèle<select name="model"></select></label>
+      <label class="check"><input type="checkbox" id="optLiveChart"> Courbe de cadence pendant la séance</label>
       <details>
         <summary class="small">Clé API Anthropic (optionnel, payant à l'usage)</summary>
         <label>Clé API<input name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-api03-…"></label>

@@ -116,6 +116,15 @@ L'appli est alors sur `https://<IP-du-NUC>:8443`.
    Ou **Séance libre** pour ramer sans programme.
 6. À la fin, la séance part sur le NUC et est cochée dans le programme.
 
+### Courbes et voix
+- **Courbe de cadence en direct** pendant la séance (5 dernières minutes, cible de l'étape en
+  pointillés). Se désactive dans ⚙ Réglages.
+- **Historique** : touche une séance pour voir ses courbes (cadence, allure, puissance, fréquence
+  cardiaque) avec les étapes en fond de couleur.
+- **Voix** : annonce le départ, chaque étape (durée, cadence, allure, levier, consigne), « 10 secondes »
+  avant la fin d'une étape chronométrée et le bilan final. 🔊 / 🔇 en haut pour couper le son.
+  Dans l'appli Android, la voix baisse le son de Netflix ou Deezer le temps de la phrase.
+
 ### Regarder une vidéo en ramant
 - **Stats en fenêtre flottante** : une petite fenêtre (allure, cadence, watts, distance, temps,
   étape guidée) reste par-dessus les autres applis. Lance la séance, appuie sur le bouton, puis

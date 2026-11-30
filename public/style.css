@@ -160,3 +160,43 @@ dialog details { display: grid; gap: 8px; }
 
 /* Dans l'appli Android, le Bluetooth est natif : pas besoin des conseils propres à Chrome */
 .native #reconnectHint, .native .actions .hint { display: none !important; }
+
+/* ---------- Courbes ---------- */
+.chart-live { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 8px 2px; margin-top: 10px; min-height: 120px; }
+svg.chart { display: block; overflow: visible; }
+svg.chart .line { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+svg.chart .area { fill: var(--c); opacity: .12; }
+svg.chart .dot { fill: var(--c); }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--mut); font-size: 11px; font-family: inherit; }
+svg.chart .target-line { stroke: var(--txt); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .6; }
+svg.chart .target-label { fill: var(--txt); font-weight: 700; }
+svg.chart .band { opacity: .07; }
+svg.chart .band-warmup, svg.chart .band-cooldown { fill: var(--ok); }
+svg.chart .band-rest { fill: var(--slow); }
+svg.chart .band-work { fill: var(--acc); opacity: .1; }
+#history li { cursor: pointer; }
+#history li .more { margin-left: auto; color: var(--acc); }
+dialog.wide { width: min(900px, 96vw); max-height: 92vh; overflow-y: auto; }
+.sd-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.sd-summary div { background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; }
+.sd-summary b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.sd-summary span { color: var(--mut); font-size: 12px; }
+.chart-box { margin-top: 12px; }
+.chart-box h3 { font-size: 14px; margin-bottom: 4px; }
+label.check { display: flex; align-items: center; gap: 10px; color: var(--txt); font-size: 14px; }
+label.check input { width: 20px; height: 20px; }
+@media (min-width: 700px) { .sd-summary { grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 381px) {
+  .chart-live { margin: 0 0 12px; min-height: 150px; }
+}
+@media (max-height: 560px) and (max-width: 760px), (max-height: 380px), (max-width: 340px) { .chart-live { display: none; } }
+
+.side > .chart-live { margin: 10px 0 0; }
+@media (max-width: 520px) {
+  header .brand { display: none; }
+  header select { max-width: none; flex: 1; }
+  header .row h1 { flex: 0 0 auto; }
+  button.icon { padding: 7px 9px; }
+}
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 381px) { .side > .chart-live { margin: 0 0 12px; } }

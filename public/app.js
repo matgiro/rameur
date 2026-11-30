@@ -2,6 +2,8 @@ import { FTMS_SERVICE, ROWER_DATA, CONTROL_POINT, parseRowerData, formatPace, fo
 import { Workout, KIND_LABEL, stepSize, sessionMinutes } from './workout.js';
 import { StatsPip, openApp, APPS, isAndroid } from './overlay.js';
 import { native, initNative, pushOverlay, NATIVE_PKGS } from './native.js';
+import { lineChart, smooth, stepBands } from './charts.js';
+import { speak, isMuted, setMuted, stepPhrase, startPhrase, endPhrase } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -192,7 +194,11 @@ async function startSession(programSession = null) {
     cue(); window.scrollTo({ top: 0, behavior: 'smooth' });
     const lv = state.workout.step.resistance || programSession.resistance;
     if (lv) status(`Règle le levier de résistance sur ${lv}`);
-  }
+    speak(startPhrase(programSession));
+  } else speak('Séance libre. Bonne séance !');
+  state.warned = -1;
+  $('liveChart').hidden = !liveChartOn();
+  $('liveChart').innerHTML = '';
   native?.keepScreenOn(true);
   try { state.wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
   render();
@@ -203,19 +209,40 @@ const rel = (key) => (state.live[key] ?? 0) - (state.session?.base[key] ?? 0);
 function tick() {
   const s = state.session; if (!s) return;
   const L = state.live, t = Math.round((Date.now() - s.start) / 1000), distance = rel('distance');
-  s.samples.push({ t, distance, spm: L.spm ?? null, pace: L.pace ?? null, power: L.power ?? null, heartRate: L.heartRate ?? null });
-  if (state.workout) {
-    const ev = state.workout.update(t, distance);
-    if (ev === 'step') { cue(); leverChange(); }
-    if (ev === 'finished') { cue(true); status('Séance du programme terminée, bravo !'); return stopSession(); }
+  const w = state.workout;
+  s.samples.push({ t, distance, spm: L.spm ?? null, pace: L.pace ?? null, power: L.power ?? null, heartRate: L.heartRate ?? null,
+    ...(w && !w.finished && { step: w.index, kind: w.step.kind }) });
+  if (w) {
+    const ev = w.update(t, distance);
+    if (ev === 'step') {
+      cue();
+      const lv = leverChange();
+      speak(stepPhrase(w.step, lv));
+    } else if (!ev) {
+      // « 10 secondes » avant la fin d'une étape chronométrée
+      const left = w.remaining(t, distance);
+      if (left.unit === 's' && w.step.durationS >= 30 && left.value === 10 && state.warned !== w.index) {
+        state.warned = w.index;
+        speak(w.next ? '10 secondes' : '10 secondes, dernier effort');
+      }
+    }
+    if (ev === 'finished') {
+      cue(true); status('Séance du programme terminée, bravo !');
+      speak(endPhrase(distance, t));
+      return stopSession();
+    }
   }
   render();
+  renderLiveChart();
 }
 
 async function stopSession() {
   clearInterval(state.timer);
   const s = state.session; state.session = null;
   const workout = state.workout; state.workout = null;
+  $('liveChart').hidden = true;
+  const lastSample = s?.samples.at(-1);
+  if (!workout?.finished && lastSample && lastSample.t >= 10) speak(endPhrase(lastSample.distance, lastSample.t));
   $('guide').hidden = true;
   $('btnSession').classList.remove('stop');
   state.wakeLock?.release(); state.wakeLock = null;
@@ -256,10 +283,11 @@ async function flushPending() {
 
 // Prévient quand l'étape demande une autre position du levier
 function leverChange() {
-  const w = state.workout; if (!w) return;
+  const w = state.workout; if (!w) return null;
   const lv = w.step.resistance || w.session.resistance;
   const prev = w.steps[w.index - 1]?.resistance || w.session.resistance;
-  if (lv && lv !== prev) status(`Règle le levier de résistance sur ${lv}`);
+  if (lv && lv !== prev) { status(`Règle le levier de résistance sur ${lv}`); return lv; }
+  return null;
 }
 
 // Bip + vibration au changement d'étape
@@ -540,16 +568,86 @@ async function loadHistory() {
   try {
     state.history = await api(`sessions${q}`);
     $('history').innerHTML = state.history.length ? state.history.map((x) => `
-      <li><b>${new Date(x.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}${x.title ? ` · ${esc(x.title)}` : ''}</b>
+      <li data-session="${esc(x.id)}" tabindex="0"><b>${new Date(x.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}${x.title ? ` · ${esc(x.title)}` : ''}</b>
         <span>${(x.distance / 1000).toFixed(2)} km</span>
         <span>${formatTime(x.duration)}</span>
         <span>${formatPace(x.avgPace)}/500</span>
-        <span>${x.avgPower ?? '–'} W</span></li>`).join('') : '<li class="empty">Aucune séance</li>';
+        <span>${x.avgPower ?? '–'} W</span><span class="more">Courbes ›</span></li>`).join('') : '<li class="empty">Aucune séance</li>';
   } catch { state.history = []; $('history').innerHTML = '<li class="empty">Historique indisponible</li>'; }
   renderProgram();
 }
 
+// ---------- Courbes ----------
+const liveChartOn = () => localStorage.getItem('liveChart') !== '0';
+let lastChart = 0;
+
+// Cadence des 5 dernières minutes, avec la cible de l'étape en pointillés
+function renderLiveChart() {
+  const s = state.session;
+  if (!s || !liveChartOn() || Date.now() - lastChart < 2000) return;
+  lastChart = Date.now();
+  const el = $('liveChart');
+  el.hidden = false;
+  const t = s.samples.at(-1)?.t || 0, from = Math.max(0, t - 300);
+  const pts = smooth(s.samples.filter((p) => p.t >= from).map((p) => ({ x: p.t, y: p.spm || null })), 5);
+  lineChart(el, pts, {
+    height: el.clientHeight > 60 ? el.clientHeight - 4 : 110, xMin: from, xMax: Math.max(t, from + 60),
+    target: state.workout?.step.spm || null, yMin: 10, yMax: 36,
+  });
+}
+
+const paceFmt = (v) => formatPace(Math.round(v));
+
+async function openSessionDetail(id) {
+  let s;
+  try { s = await api(`sessions/${id}`); } catch (err) { return status(err.message, true); }
+  const dlg = $('sessionDialog');
+  $('sdTitle').textContent = `${new Date(s.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${s.title ? ` · ${s.title}` : ''}`;
+  $('sdSummary').innerHTML = [
+    [(s.distance / 1000).toFixed(2), 'km'], [formatTime(s.duration), 'temps'], [formatPace(s.avgPace), '/500 m'],
+    [s.avgSpm ?? '–', 'cps/min'], [s.avgPower ?? '–', 'W moy.'], [s.avgHeartRate ?? '–', 'bpm moy.'],
+  ].map(([v, u]) => `<div><b>${esc(v)}</b><span>${u}</span></div>`).join('');
+  dlg.showModal();
+  const samples = s.samples || [];
+  const bands = stepBands(samples);
+  const series = (k) => samples.map((p) => ({ x: p.t, y: p[k] || null }));
+  const charts = [
+    ['sdSpm', smooth(series('spm'), 5), { color: '#1766e8', bands }],
+    ['sdPace', smooth(series('pace'), 5).map((p) => ({ ...p, y: p.y && p.y < 600 ? p.y : null })), { color: '#0ea5a4', invert: true, format: paceFmt, bands }],
+    ['sdPower', smooth(series('power'), 5), { color: '#7c3aed', bands }],
+    ['sdHr', series('heartRate'), { color: '#dc2626', bands }],
+  ];
+  for (const [id2, pts, opts] of charts) {
+    const box = $(id2).closest('.chart-box');
+    const has = pts.filter((p) => p.y).length > 1;
+    box.hidden = !has;
+    if (has) lineChart($(id2), pts, { height: 130, ...opts });
+  }
+  if (!samples.length) $('sdSummary').insertAdjacentHTML('afterend', '<p class="muted small">Pas de courbe pour cette séance.</p>');
+}
+
+function refreshMute() {
+  $('btnMute').textContent = isMuted() ? '🔇' : '🔊';
+  $('btnMute').title = isMuted() ? 'Activer la voix' : 'Couper la voix';
+}
+
 // ---------- Événements ----------
+$('btnMute').onclick = () => {
+  setMuted(!isMuted()); refreshMute();
+  if (!isMuted()) speak('Voix activée');
+};
+refreshMute();
+$('history').addEventListener('click', (e) => {
+  const li = e.target.closest('[data-session]');
+  if (li) openSessionDetail(li.dataset.session);
+});
+$('btnCloseSession').onclick = () => $('sessionDialog').close();
+$('optLiveChart').checked = liveChartOn();
+$('optLiveChart').onchange = (e) => {
+  localStorage.setItem('liveChart', e.target.checked ? '1' : '0');
+  if (!e.target.checked) $('liveChart').hidden = true;
+  else if (state.session) { lastChart = 0; renderLiveChart(); }
+};
 $('btnConnect').onclick = () => (state.device ? disconnect() : connect());
 $('btnChooseOther').onclick = () => {
   manualDisconnect = false;
